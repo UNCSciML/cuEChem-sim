@@ -55,10 +55,11 @@ const massAction = (
   parameters: { k_forward_per_s, k_backward_per_s }
 });
 
-const caseFor = (name: string, graph: MechanismGraph): CVGraphCase => ({
+const caseFor = (name: string, graph: MechanismGraph, experiment: Partial<CVExperiment> = {}): CVGraphCase => ({
   name: `${name}_case`,
   graph,
-  experiment: { ...defaultExperiment }
+  experiment: { ...defaultExperiment, ...experiment },
+  config: { waiting_time_s: 0, resolution_policy: {} }
 });
 
 export const presets: Record<string, CVGraphCase> = {
@@ -70,8 +71,8 @@ export const presets: Record<string, CVGraphCase> = {
   EC: caseFor("EC", {
     name: "EC",
     states: [bulk("Ox", concentration), bulk("Red"), bulk("P")],
-    events: [bv("E1", "Ox", "Red"), massAction("C1", [p("Red", 1, 1)], [p("P", 1, 1)], 4.0)]
-  }),
+    events: [bv("E1", "Ox", "Red"), massAction("C1", [p("Red", 1, 1)], [p("P", 1, 1)], 0.2)]
+  }, { e_start_volt: 0.25, e_vertex_volt: -0.25 }),
   CE: caseFor("CE", {
     name: "CE",
     states: [bulk("Pre", concentration), bulk("Ox"), bulk("Red")],

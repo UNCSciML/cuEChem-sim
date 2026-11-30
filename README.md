@@ -4,7 +4,7 @@ Simulate cyclic voltammograms for reaction mechanisms at a planar electrode. The
 
 [Public simulator manual and Python API](https://uncsciml.github.io/cuEChem-sim/)
 
-[Launch the interactive CV simulator](https://uncsciml.github.io/cuEChem-sim/simulator/) to edit a mechanism and run the CPU solver in your browser.
+[Launch the interactive CV simulator](https://uncsciml.github.io/cuEChem-sim/simulator/) to edit a mechanism, compare scan rates, and plot current and concentrations at the electrode.
 
 ## Install
 

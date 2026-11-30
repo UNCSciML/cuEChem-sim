@@ -13,6 +13,21 @@ const page = await browser.newPage({ viewport: { width: 1440, height: 960 } });
 const errors = [];
 page.on('pageerror', error => errors.push(error.message));
 
+async function runAndExport() {
+  await page.getByRole('button', {name: 'Run CV simulation'}).click();
+  await page.waitForFunction(() =>
+    document.querySelector('[role="status"]')?.textContent.includes('completed in') ||
+    document.querySelector('[role="alert"]'), undefined, {timeout: 240_000});
+  const alert = page.getByRole('alert');
+  if (await alert.count()) throw Error(await alert.innerText());
+  const event = page.waitForEvent('download');
+  await page.getByRole('button', {name: 'Download CSV'}).click();
+  const download = await event;
+  const [header, ...rows] = (await readFile(await download.path(), 'utf8')).trim().split(/\r?\n/);
+  const columns = header.split(',');
+  return rows.map(row => Object.fromEntries(row.split(',').map((cell, i) => [columns[i], Number(cell)])));
+}
+
 try {
   await page.goto(site.href);
   await page.getByRole('link', { name: 'Launch the CV simulator' }).click();
@@ -31,38 +46,51 @@ try {
       await route.continue();
     }
   });
-  await page.getByLabel('Preset', { exact: true }).selectOption('E');
-  const removeRate = page.getByRole('button', { name: /Remove scan rate/ });
-  while (await removeRate.count() > 1) {
-    await removeRate.last().click();
+  const preset = page.getByLabel('Preset', {exact: true});
+  const automatic = page.getByLabel('Automatic timestep configuration');
+  assert.equal(await preset.inputValue(), 'EC');
+  assert.equal(await automatic.isChecked(), true);
+  assert.equal(await page.getByLabel('Time substeps', {exact: true}).isVisible(), false);
+  const ec = await runAndExport();
+  const current = ec.map(row => row.current_density_anodic_positive_a_per_m2);
+  const vertex = (current.length - 1) / 2;
+  const min = Math.min(...current), max = Math.max(...current);
+  assert.ok(min < 0 && max > 0 && current.indexOf(min) < vertex && current.indexOf(max) > vertex);
+  assert.ok(max / -min > 0.15 && max / -min < 0.8, 'Default EC should show a diminished return peak');
+  const surface = id => 'surface_concentration_mol_per_m3[' + id + ']';
+  assert.ok(ec.every(row => Math.abs(row[surface('Ox')] + row[surface('Red')] + row[surface('P')] - 5) < 1e-7));
+  assert.ok(Math.max(...ec.map(row => row[surface('P')])) > 0.2);
+  const panel = page.getByRole('region', {name: 'Concentration results'});
+  await panel.locator('.recharts-line-curve').first().waitFor({state: 'visible'});
+  assert.equal(await panel.locator('.recharts-line-curve').count(), 3);
+  for (const name of ['Current density (A/m²)', 'Concentration (mol/m³)']) {
+    const fits = await page.getByText(name, {exact: true}).evaluate(label => {
+      const bounds = label.getBoundingClientRect();
+      const plot = label.closest('svg').getBoundingClientRect();
+      return bounds.top >= plot.top && bounds.bottom <= plot.bottom;
+    });
+    assert.ok(fits, name + ' should fit inside the plot');
   }
-  await page.getByLabel('Scan rate 1 V/s', { exact: true }).fill('1');
-  await page.getByLabel('Rest s', { exact: true }).fill('0');
-  await page.getByRole('button', { name: 'Run CV simulation' }).click();
-  const csv = page.getByRole('button', { name: 'Download CSV' });
-  await page.waitForFunction(() =>
-    document.querySelector('button[aria-label="Download CSV"]:enabled') ||
-    document.querySelector('[role="alert"]'), undefined, { timeout: 240_000 });
-  assert.equal(await csv.isEnabled(), true, await page.locator('[role="status"], [role="alert"]').allTextContents().then(x => x.join(' ')));
-  await page.locator('.recharts-line-curve').first().waitFor({ state: 'visible' });
-  const axisLabelFits = await page.getByText('Current density (A/m²)', {exact: true}).evaluate(label => {
-    const bounds = label.getBoundingClientRect();
-    const plot = label.closest('svg').getBoundingClientRect();
-    return bounds.top >= plot.top && bounds.bottom <= plot.bottom;
-  });
-  assert.ok(axisLabelFits, 'The full current density label and unit should fit inside the plot.');
-  const downloadEvent = page.waitForEvent('download');
-  await csv.click();
-  const download = await downloadEvent;
-  const rows = (await readFile(await download.path(), 'utf8')).trim().split(/\r?\n/);
-  const header = rows.shift().split(',');
-  const voltageColumn = header.indexOf('voltage_v');
-  const currentColumn = header.indexOf('current_density_a_per_m2');
-  assert.ok(voltageColumn >= 0 && currentColumn >= 0 && rows.length > 2);
-  const values = rows.map(row => row.split(',').map(Number));
-  assert.ok(values.every(row => Number.isFinite(row[voltageColumn]) && Number.isFinite(row[currentColumn])));
-  assert.ok(values.some(row => row[currentColumn] > 0) && values.some(row => row[currentColumn] < 0));
-  console.log(`Interactive scan and CSV export passed (${rows.length} samples).`);
+  console.log('Default EC:', ec.length, 'samples; anodic-positive extrema', min, max, 'A/m²; electrode species conserve total concentration.');
+
+  await preset.selectOption('CE');
+  await automatic.uncheck();
+  await page.getByLabel('Points per segment', {exact: true}).fill('60');
+  await page.getByLabel('Time substeps', {exact: true}).fill('2');
+  await page.getByLabel('Scan rates (V/s)', {exact: true}).fill('0.2, 0.4');
+  await page.getByLabel('Rest s', {exact: true}).fill('0');
+  await page.getByLabel('Chemical waiting time (s)', {exact: true}).fill('1');
+  const ce = await runAndExport();
+  assert.deepEqual([...new Set(ce.map(row => row.scan_rate_v_per_s))], [0.2, 0.4]);
+  assert.equal(ce.length, 242);
+  const rates = panel.getByLabel('Concentration scan rate');
+  await rates.selectOption({label: '0.4 V/s'});
+  const precursor = panel.getByRole('row', {name: /^Pre /}).getByRole('cell');
+  assert.equal(Number(await precursor.nth(0).innerText()), 5);
+  assert.ok(Number(await precursor.nth(1).innerText()) < 1, 'Precursor was consumed during chemical wait');
+  await page.getByText('Solver resolution', {exact: true}).click();
+  assert.equal(await page.getByText(/60 points per segment · 2 substeps per interval/).count(), 2);
+  console.log('Chemical wait, manual resolution, multi-rate concentration selection and CSV passed.');
   await page.reload(); // releases the UI worker before loading the parity worker
   const cases = fixtures.calls.flatMap(call => call.payloads.map((payload, lane) => ({
     payload, config: call.config, reference: call.cpu_current[lane],

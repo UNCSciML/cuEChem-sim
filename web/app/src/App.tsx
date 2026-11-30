@@ -149,7 +149,7 @@ export default function App() {
             {preset === "Custom" && <option>Custom</option>}
           </select>
           <button onClick={() => fileInput.current?.click()} title="Import YAML"><FileUp size={16}/> Import</button>
-          <button onClick={exportCase} title="Export YAML"><Download size={16}/> Export</button>
+          <button onClick={exportCase} title="Export YAML" disabled={!validation.ok}><Download size={16}/> Export</button>
           <button onClick={() => loadPreset(preset === "Custom" ? "EC" : preset)} title="Reset case"><RotateCcw size={15}/> Reset</button>
           <input ref={fileInput} type="file" className="hidden-input" aria-label="Import graph file" accept=".yaml,.yml,.json" onChange={e => {
             void importCase(e.target.files?.[0]);
@@ -157,7 +157,6 @@ export default function App() {
           }}/>
         </div>
         <div className="run-controls">
-          <span className="execution-label">Runs on this device</span>
           {running ? <button onClick={cancel}><Square size={15}/> Cancel</button> :
             <button className="run-button" disabled={!validation.ok} onClick={runSimulation}><Play size={16}/> Run CV simulation</button>}
         </div>

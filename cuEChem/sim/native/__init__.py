@@ -125,6 +125,11 @@ def simulate_sparse_cv_cpu(inputs: NativeInputs) -> tuple[torch.Tensor, ...]:
     return _run_native(_load_cpu_extension, "simulate_sparse_cv_cpu", inputs)
 
 
+def simulate_sparse_cv_cpu_with_surface(inputs: NativeInputs) -> tuple[torch.Tensor, ...]:
+    """Append electrode-boundary concentration history [cases, samples, species]."""
+    return _run_native(_load_cpu_extension, "simulate_sparse_cv_cpu_with_surface", inputs)
+
+
 def simulate_sparse_cv_cuda(inputs: NativeInputs) -> tuple[torch.Tensor, ...]:
     """Run the sparse CV loop in the CUDA extension: (currents, final_state, stats)."""
 
@@ -134,5 +139,6 @@ def simulate_sparse_cv_cuda(inputs: NativeInputs) -> tuple[torch.Tensor, ...]:
 __all__ = [
     "cpu_backend_available",
     "simulate_sparse_cv_cpu",
+    "simulate_sparse_cv_cpu_with_surface",
     "simulate_sparse_cv_cuda",
 ]

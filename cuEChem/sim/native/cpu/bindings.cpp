@@ -8,6 +8,7 @@
 
 namespace {
 
+template <bool RecordSurface>
 std::vector<torch::Tensor> simulate_sparse_cv_cpu(
     torch::Tensor state0,
     torch::Tensor voltages,
@@ -80,7 +81,7 @@ std::vector<torch::Tensor> simulate_sparse_cv_cpu(
       startup_ramps, startup_grading_depth,
       cn_retry_depth,
   };
-  return cuechem::cpu::CpuSparseCvSimulation(inputs).run();
+  return cuechem::cpu::CpuSparseCvSimulation(inputs, RecordSurface).run();
 }
 
 }  // namespace
@@ -88,6 +89,10 @@ std::vector<torch::Tensor> simulate_sparse_cv_cpu(
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
   m.def(
       "simulate_sparse_cv_cpu",
-      &simulate_sparse_cv_cpu,
+      &simulate_sparse_cv_cpu<false>,
       "Sparse CV full-loop driver (CPU)");
+  m.def(
+      "simulate_sparse_cv_cpu_with_surface",
+      &simulate_sparse_cv_cpu<true>,
+      "Sparse CV full-loop driver with electrode-boundary concentrations (CPU)");
 }

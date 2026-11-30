@@ -1,4 +1,5 @@
 import { parse } from "yaml";
+import { validateConfig, withSolverDefaults } from "./protocol";
 import type { CVGraphCase, ValidationResult } from "./types";
 
 const supportedPhases = new Set(["bulk"]);
@@ -90,6 +91,7 @@ export function validateGraphCase(caseData: Partial<CVGraphCase> | null | undefi
     messages.push("graph.events must be a list.");
   }
 
+  messages.push(...validateConfig(caseData.config));
   const stateIds = new Set<string>();
   for (const state of caseData.graph.states ?? []) {
     if (!state.id) {
@@ -184,6 +186,7 @@ function normalizeGraphCase(caseData: CVGraphCase): CVGraphCase {
   const restDt = experiment.rest_dt_s ?? DEFAULT_REST_DT_S;
   return {
     ...caseData,
+    config: withSolverDefaults(caseData.config),
     experiment: {
       ...caseData.experiment,
       rest_time_s: numericValue(restTime),

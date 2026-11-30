@@ -561,7 +561,6 @@ body { overflow: auto; }
 .casebar select { width: auto; min-width: 6rem; }
 button { padding: .35rem .7rem; }
 .casebar .run-button { color: white; padding: .5rem .9rem; }
-.execution-label { color: #52645d; font-size: .8rem; margin-right: .2rem; }
 .workbench-grid { display: grid; grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); align-items: start; gap: 1rem; }
 .right-panel, .graph-workspace, .result-panel { background: white; border: 1px solid #ced9d2; border-radius: 10px; padding: 1rem; min-width: 0; }
 .right-panel { display: grid; gap: 1rem; }
@@ -593,3 +592,8 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .chart-tools { position: absolute; top: .35rem; right: .4rem; z-index: 1; display: flex; gap: .2rem; }
 .chart-tools button { min-height: 1.6rem; padding: .2rem .3rem; }
 .chart-tools [aria-pressed=true] { color: #0f5d54; background: #e9f5f1; }
+
+.scan-rates-field, .protocol-checkbox, .protocol-note { grid-column: 1 / -1; }
+.scan-rates-field small, .protocol-note { color: #52615d; font-size: .78rem; line-height: 1.45; }
+.protocol-checkbox { display: flex; align-items: center; gap: .5rem; font-weight: 600; color: #17211f; }
+.protocol-checkbox input { width: 1rem; min-height: 0; height: 1rem; accent-color: #136f63; }

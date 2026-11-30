@@ -57,6 +57,7 @@ class CpuCVProcessConfig:
     startup_ramps: int = DEFAULT_STARTUP_RAMPS
     startup_grading_depth: int = DEFAULT_STARTUP_GRADING_DEPTH
     cn_retry_depth: int = DEFAULT_CN_RETRY_DEPTH
+    return_surface_concentration: bool = False
 
     def __post_init__(self) -> None:
         _validate_config_fields(
@@ -115,6 +116,7 @@ def _run_native_cpu_chunk(
         startup_ramps=config.startup_ramps,
         startup_grading_depth=config.startup_grading_depth,
         cn_retry_depth=config.cn_retry_depth,
+        return_surface_concentration=config.return_surface_concentration,
         device="cpu",
         domain_length_override=domain_length_override,
     )
@@ -200,6 +202,9 @@ def simulate_cv_graph_batch_processes(
     chemical_cache: ChemicalPreparationCache | None = None,
 ) -> dict[str, Any]:
     """Solve graph CV cases on the native CPU solver as fixed chunks in spawned processes.
+
+    Set ``config.return_surface_concentration=True`` to include the electrode-surface
+    concentration in mol/m³ at every scan sample, with shape [cases, samples, species].
 
     ``max_workers`` changes scheduling; ``chunk_size`` sets the native batch size.
     Newton acceptance is per case. The result has the keys of

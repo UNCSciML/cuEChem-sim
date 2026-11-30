@@ -394,10 +394,9 @@ def _combine_sparse_waveform_group_results(
     max_states = int(sparse_batch.max_states)
     for _, result in group_results:
         # A group may hold fewer species than the full batch; pad with zeros.
-        state = result["final_state_mol_per_m3"]
-        result["final_state_mol_per_m3"] = torch.nn.functional.pad(
-            state, (0, max_states - int(state.shape[-1]))
-        )
+        for key in ("final_state_mol_per_m3", "surface_concentration_mol_per_m3"):
+            if key in result and result[key].shape[-1] < max_states:
+                result[key] = torch.nn.functional.pad(result[key], (0, max_states - result[key].shape[-1]))
     first_indices, first = group_results[0]
     combined: dict[str, Any] = {}
 

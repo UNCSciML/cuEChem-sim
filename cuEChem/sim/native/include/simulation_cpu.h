@@ -14,9 +14,10 @@ namespace cuechem::cpu {
 class CpuSparseCvSimulation {
  public:
   // Validates the inputs and plans the rest phase. `inputs` must outlive run().
-  explicit CpuSparseCvSimulation(const SparseCvInputs& inputs);
+  explicit CpuSparseCvSimulation(const SparseCvInputs& inputs, bool record_surface = false);
 
   // Returns {currents [B, T], final_state [B, N, S], stats int64[kStatsCount]}.
+  // With recording enabled, append the electrode-boundary concentrations [B, T, S].
   std::vector<torch::Tensor> run();
 
  private:
@@ -54,6 +55,7 @@ class CpuSparseCvSimulation {
   int64_t rest_steps_ = 0;
   torch::Tensor rest_dt_;            // [B] rest substep interval
   torch::Tensor state_;              // [B, N, S]
+  torch::Tensor surface_history_;    // [B, T, S] when requested
   torch::Tensor currents_;           // [B, T]
   torch::Tensor failed_case_mask_;   // [B] lanes quarantined after max depth
   StatsCounters stats_;

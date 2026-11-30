@@ -188,6 +188,11 @@ def test_exhausted_lane_does_not_quarantine_or_advance_healthy_lane(device):
     assert counters["coupled_subdivision_exhausted_case_steps"] == 1
     assert counters["coupled_be_fallback_attempted_case_steps"] == 1
     assert counters["coupled_be_fallback_accepted_case_steps"] == 0
+    if device == "cpu":
+        *_, surface = native.simulate_sparse_cv_cpu_with_surface(inputs)
+        assert torch.isnan(surface[0]).all()
+        assert torch.isfinite(surface[1]).all()
+
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason="requires CUDA")

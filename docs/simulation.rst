@@ -53,6 +53,37 @@ electrode reduces O to R and two molecules of R can combine in solution to form 
    result["current_density_a_per_m2"]  # same shape; reduction current is positive
    result["final_state_mol_per_m3"]    # [cases, grid_points, species] at the end of the scan
 
+Using the interactive simulator
+-------------------------------
+
+Open the `CV workbench <simulator/>`_ to edit a mechanism or start from the
+EC preset. Enter scan rates separated by commas, for example
+``0.05, 0.1, 0.5`` V/s. Chemical waiting time evolves the bulk mixture
+before the electrode rest. Each scan starts from the same prepared case.
+
+In the EC preset, Ox is reduced to Red, which converts irreversibly to P
+at 0.20 s⁻¹. The sweep from +0.25 V to −0.25 V and back at 0.10 V/s
+shows a cathodic peak and a smaller return peak. Increasing the scan rate
+leaves less time for Red to react, so more Red is available for oxidation.
+See `Nicholson and Shain, Analytical Chemistry (1964) <https://doi.org/10.1021/ac60210a007>`_.
+
+Automatic timestep configuration applies the resolution planner for each
+rate. Clear the checkbox to set the points per potential segment and internal
+time substeps. Expand **Solver resolution** under the voltammogram to inspect
+the values used. See :doc:`automatic_resolution` for the numerical details.
+
+The workbench displays oxidation above zero and reduction below zero.
+Its CSV uses the same sign convention. To compare with the Python API,
+negate the values in ``current_density_a_per_m2``.
+`IUPAC electrode current density <https://goldbook.iupac.org/terms/view/E01952>`_
+
+The concentration panel plots dissolved species at the electrode surface
+against time from the start of the scan. Select a rate to inspect its traces.
+When a chemical wait is set, the table reports bulk concentrations before and
+after that wait. The CSV contains one row per sampled time and scan rate,
+including potential, signed current density, and a concentration column in
+mol/m³ for each species.
+
 Run on CUDA or CPU
 ------------------
 
@@ -102,6 +133,8 @@ The principal result fields are PyTorch tensors on the selected backend.
      - Time, potential and current density for every case and sample. Each row contains ``2 * cycles * points_per_segment + 1`` samples.
    * - ``final_state_mol_per_m3``
      - Concentration at each interior grid node after the last scan. Dimensions are case, node and species. Species follow ``state_ids[i]``, with zero padding for smaller mechanisms in a mixed batch.
+   * - ``surface_concentration_mol_per_m3``
+     - In a CPU run, set ``CpuCVProcessConfig(return_surface_concentration=True)`` to record the dissolved concentrations at the electrode boundary. The dimensions are case, scan sample and species. The first sample follows electrode rest. Species follow ``state_ids[i]``.
    * - ``grid_x_m``, ``domain_length_m``
      - Interior node coordinates measured from the electrode, and the distance to the fixed bulk boundary, for each case.
    * - ``state_finite_mask``

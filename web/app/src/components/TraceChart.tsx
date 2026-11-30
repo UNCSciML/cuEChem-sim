@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Grid2X2, RotateCcw, ZoomIn, ZoomOut } from "lucide-react";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { CVTrace } from "../domain/types";
 import { colors } from "./PlotPanel";
 
@@ -39,7 +39,8 @@ export default function TraceChart({traces}: {traces: CVTrace[]}) {
           tickFormatter={v => Number(v).toPrecision(3)} label={{value:"Potential (V)", position:"insideBottom", offset:-12}}/>
         <YAxis type="number" domain={["auto","auto"]} tickFormatter={v => Number(Number(v).toPrecision(3)).toString()}
           label={{value:"Current density (A/m²)", angle:-90, position:"insideLeft", style:{textAnchor:"middle"}}}/>
-        <Tooltip labelFormatter={v => `${v} V`} formatter={(v, label) => [`${Number(v).toPrecision(4)} A/m²`, label]}/>
+        <ReferenceLine y={0} stroke="#82948d"/>
+        <Tooltip labelFormatter={v => `${Number(v).toPrecision(4)} V`} formatter={(v, label) => [`${Number(v).toPrecision(4)} A/m²`, label]}/>
         {lines.map((trace,i) => <Line key={i} type="linear" data={trace.points} dataKey="current_density" name={trace.label}
           dot={false} stroke={colors[i % colors.length]} strokeWidth={2} isAnimationActive={false}/>)}
       </LineChart>

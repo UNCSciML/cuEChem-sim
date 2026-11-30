@@ -11,9 +11,8 @@ double precision and share the same Python interface for specifying cases.
 
    **Interactive CV simulator**
 
-   Build a reaction graph, set the scan rates and plot the current. The first
-   run loads about 65 MB of runtime files. Your device's CPU carries out the
-   calculation.
+   Build a reaction graph, compare scan rates, and plot current and species
+   concentrations. The first run loads about 65 MB of runtime files.
 
    `Launch the CV simulator <simulator/>`_
 

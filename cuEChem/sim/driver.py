@@ -499,10 +499,13 @@ def simulate_cv_sparse(
     startup_ramps: int = DEFAULT_STARTUP_RAMPS,
     startup_grading_depth: int = DEFAULT_STARTUP_GRADING_DEPTH,
     cn_retry_depth: int = DEFAULT_CN_RETRY_DEPTH,
+    return_surface_concentration: bool = False,
 ) -> dict[str, Any]:
-    """Run the fixed-step CV loop of a sparse batch in the native CPU or CUDA extension."""
+    """Run the native CV loop. CPU surface recording returns [cases, samples, species] in mol/m³."""
 
     device = torch.device(device)
+    if return_surface_concentration and device.type != "cpu":
+        raise ValueError("Electrode-boundary concentration recording requires the CPU solver.")
     inputs, scan = build_native_inputs(
         sparse_batch,
         grid_points=grid_points,
@@ -521,18 +524,21 @@ def simulate_cv_sparse(
         from .native import simulate_sparse_cv_cuda as simulate_sparse_cv_native
     else:
         backend, label = "native_cpu_full", "native CPU full loop"
-        from .native import simulate_sparse_cv_cpu as simulate_sparse_cv_native
+        if return_surface_concentration:
+            from .native import simulate_sparse_cv_cpu_with_surface as simulate_sparse_cv_native
+        else:
+            from .native import simulate_sparse_cv_cpu as simulate_sparse_cv_native
     try:
-        currents, final_state, native_stats = simulate_sparse_cv_native(inputs)
+        outputs = simulate_sparse_cv_native(inputs)
     except Exception as exc:
         raise _NativeLoopUnavailable(
             "simulation_loop_backend='native' cannot be used for this sparse "
             f"simulation: {label} is unavailable: {type(exc).__name__}: {exc}."
         ) from exc
-    return _decode_result(
+    result = _decode_result(
         sparse_batch,
         scan,
-        (currents, final_state, native_stats),
+        outputs[:3],
         backend=backend,
         time_substeps=time_substeps,
         startup_ramps=startup_ramps,
@@ -540,3 +546,6 @@ def simulate_cv_sparse(
         cn_retry_depth=cn_retry_depth,
         device=device,
     )
+    if return_surface_concentration:
+        result["surface_concentration_mol_per_m3"] = outputs[3]
+    return result

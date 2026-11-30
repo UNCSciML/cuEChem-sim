@@ -1,6 +1,7 @@
 import { useState } from "react";
+import { manualFields, withSolverDefaults } from "../domain/protocol";
 import { Plus, Trash2 } from "lucide-react";
-import type { CVGraphCase, CVExperiment, GraphState, Participant, ReactionEvent } from "../domain/types";
+import type { CVGraphCase, CVExperiment, GraphState, Participant, ReactionEvent, SolverConfig } from "../domain/types";
 import type { NewEventKind, Selection } from "../domain/editing";
 import { normalizeEventForKinetics } from "../domain/editing";
 
@@ -106,6 +107,13 @@ export function StructuredEditor({
     const nextEvents = caseData.graph.events.map((item) => (item.id === id ? { ...item, ...patch } : item));
     onChange({ ...caseData, graph: { ...caseData.graph, events: nextEvents } });
     if (patch.id && patch.id !== id) onSelect({ kind: "event", id: String(patch.id) });
+  }
+
+  const config = withSolverDefaults(caseData.config);
+  const automatic = config.resolution_policy !== null;
+
+  function patchConfig(patch: SolverConfig) {
+    onChange({ ...caseData, config: { ...config, ...patch } });
   }
 
   function patchExperiment(patch: Partial<CVExperiment>) {
@@ -325,28 +333,34 @@ export function StructuredEditor({
         <div className="protocol-edit-grid">
           <NumberField label="Start V" value={caseData.experiment.e_start_volt} onChange={(value) => patchExperiment({ e_start_volt: value })} />
           <NumberField label="Vertex V" value={caseData.experiment.e_vertex_volt} onChange={(value) => patchExperiment({ e_vertex_volt: value })} />
-          <ScanRateListEditor
+          <ScanRatesField
             value={caseData.experiment.scan_rate_v_per_s}
-            onChange={(scanRates) => patchExperiment({ scan_rate_v_per_s: scanRates })}
+            onChange={(rates) => patchExperiment({ scan_rate_v_per_s: rates })}
           />
           <NumberField label="Cycles" value={caseData.experiment.cycles} onChange={(value) => patchExperiment({ cycles: value })} />
-          <NumberField
-            label="Points per segment"
-            value={caseData.experiment.points_per_segment}
-            onChange={(value) => patchExperiment({ points_per_segment: value })}
-          />
-          <NumberField
-            label="Temp K"
-            value={caseData.experiment.temperature_kelvin}
-            onChange={(value) => patchExperiment({ temperature_kelvin: value })}
-          />
-          <NumberField label="Rest timestep (s)" value={caseData.experiment.rest_dt_s ?? 0.001}
-            onChange={(value) => patchExperiment({ rest_dt_s: value })} />
-          <NumberField
-            label="Rest s"
-            value={caseData.experiment.rest_time_s ?? 1.0}
-            onChange={(value) => patchExperiment({ rest_time_s: value })}
-          />
+          <NumberField label="Temp K" value={caseData.experiment.temperature_kelvin} onChange={(value) => patchExperiment({ temperature_kelvin: value })} />
+          <NumberField label="Chemical waiting time (s)" value={config.waiting_time_s}
+            onChange={(value) => patchConfig({ waiting_time_s: value })} />
+          <NumberField label="Rest s" value={caseData.experiment.rest_time_s ?? 1}
+            onChange={(value) => patchExperiment({ rest_time_s: value })} />
+          <p className="protocol-note">During the chemical wait, species react in bulk. Electrode rest then holds the starting potential before the sweep.</p>
+          {(caseData.experiment.rest_time_s ?? 1) > 0 &&
+            <NumberField label="Rest timestep (s)" value={caseData.experiment.rest_dt_s ?? 0.001}
+              onChange={(value) => patchExperiment({ rest_dt_s: value })} />}
+          <label className="protocol-checkbox">
+            <input type="checkbox" checked={automatic}
+              onChange={event => patchConfig({ resolution_policy: event.target.checked ? {} : null })}/>
+            Automatic timestep configuration
+          </label>
+          {automatic ? <p className="protocol-note">The planner chooses the scan substeps and mesh growth for each rate, using {caseData.experiment.points_per_segment} output points per segment.</p> :
+            <>
+              <NumberField label="Points per segment" value={caseData.experiment.points_per_segment}
+                onChange={(value) => patchExperiment({ points_per_segment: value })} />
+              {manualFields.map(({key, label, initial}) =>
+                <NumberField key={key} label={label} value={config[key] ?? initial}
+                  onChange={value => patchConfig({ [key]: value })} />)}
+            </>
+          }
         </div>
       </section>
 
@@ -354,63 +368,28 @@ export function StructuredEditor({
   );
 }
 
-function scanRateRows(value: CVExperiment["scan_rate_v_per_s"]): number[] {
-  return Array.isArray(value) ? value : [value];
-}
-
-function ScanRateListEditor({
-  value,
-  onChange
-}: {
+function ScanRatesField({ value, onChange }: {
   value: CVExperiment["scan_rate_v_per_s"];
-  onChange: (scanRates: number[]) => void;
+  onChange: (rates: number[]) => void;
 }) {
-  const rows = scanRateRows(value);
-
-  function updateScanRate(index: number, nextValue: number) {
-    onChange(rows.map((scanRate, itemIndex) => (itemIndex === index ? nextValue : scanRate)));
-  }
-
-  function addScanRate() {
-    const lastFinite = [...rows].reverse().find((scanRate) => Number.isFinite(scanRate) && scanRate > 0);
-    onChange([...rows, lastFinite ?? 0.2]);
-  }
-
-  function removeScanRate(index: number) {
-    if (rows.length <= 1) return;
-    onChange(rows.filter((_, itemIndex) => itemIndex !== index));
-  }
-
-  return (
-    <div className="scan-rate-editor">
-      <div className="field-label-row">
-        <span>Scan rates V/s</span>
-        <button className="icon-command square" aria-label="Add scan rate" title="Add scan rate" onClick={addScanRate}>
-          <Plus size={15} />
-        </button>
-      </div>
-      <div className="scan-rate-list">
-        {rows.map((scanRate, index) => (
-          <div className="scan-rate-row" key={index}>
-            <NumberField
-              label={`Scan rate ${index + 1} V/s`}
-              value={scanRate}
-              onChange={(nextValue) => updateScanRate(index, nextValue)}
-            />
-            <button
-              className="icon-command square danger-icon"
-              aria-label={`Remove scan rate ${index + 1}`}
-              title="Remove scan rate"
-              disabled={rows.length <= 1}
-              onClick={() => removeScanRate(index)}
-            >
-              <Trash2 size={15} />
-            </button>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
+  // Preserve unfinished decimals and empty tokens while typing; selecting a
+  // different preset or importing a case supplies a new array and resets it.
+  const [draft, setDraft] = useState<{text: string; rates: number[]} | null>(null);
+  const text = draft && draft.rates === value ? draft.text : Array.isArray(value) ? value.join(", ") : String(value);
+  return <div className="scan-rates-field">
+    <label htmlFor="scan-rates">Scan rates (V/s)</label>
+    <input id="scan-rates" type="text" spellCheck={false} value={text} placeholder="0.01, 0.1, 1"
+      aria-describedby="scan-rates-help" onChange={event => {
+        const next = event.target.value;
+        const rates = next.split(",").map(token => {
+          const trimmed = token.trim();
+          return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(trimmed) ? Number(trimmed) : NaN;
+        });
+        setDraft({text: next, rates});
+        onChange(rates);
+      }} />
+    <small id="scan-rates-help">Separate multiple rates with commas.</small>
+  </div>;
 }
 
 function ParticipantListEditor({

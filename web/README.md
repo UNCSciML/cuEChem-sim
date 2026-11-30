@@ -1,8 +1,10 @@
 # Browser CV simulator
 
-The [CV workbench](https://uncsciml.github.io/cuEChem-sim/simulator/) runs the native double-precision CPU solver on the visitor’s device. The React graph editor, experiment controls and voltammogram follow the historical cuEChem workbench. A Web Worker loads Python, PyTorch and the compiled extension on the first run. The static site serves these files from the same origin. Mechanisms and traces stay in the browser.
+The [CV workbench](https://uncsciml.github.io/cuEChem-sim/simulator/) provides a reaction-graph editor, experiment controls, voltammograms and concentration plots. A Web Worker loads Python, PyTorch and the compiled CPU solver on the first run.
 
-The app posts one graph and experiment per scan rate to the worker. The worker uses the simulator’s Python graph compiler and numerical defaults, calls the native CPU solve directly, and returns time in seconds, potential in volts, and current density in A/m². The worker persists between runs. Cancel terminates the worker and the next run creates a new one.
+Enter one or more comma-separated scan rates in V/s. Chemical waiting evolves the homogeneous reaction mixture before the electrode rest. Automatic timestep configuration applies the simulator’s resolution planner to each scan. Clear the checkbox to set the output points per segment and internal time substeps. **Solver resolution** under the voltammogram shows the settings used for each scan rate.
+
+The voltammogram and CSV use anodic-positive current density in A/m². Multiply the Python solver’s reduction-positive current by −1 to compare it with the workbench. The concentration panel shows each dissolved species at the electrode surface against scan time for the selected rate. When a chemical wait is specified, the table also reports the bulk concentrations before and after that wait. The CSV includes the full current and surface concentration histories for every rate. [IUPAC current-density convention](https://goldbook.iupac.org/terms/view/E01952)
 
 ## Build and preview
 

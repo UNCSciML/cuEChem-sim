@@ -17,7 +17,7 @@ using torch::indexing::Slice;
 
 }  // namespace
 
-CpuSparseCvSimulation::CpuSparseCvSimulation(const SparseCvInputs& inputs)
+CpuSparseCvSimulation::CpuSparseCvSimulation(const SparseCvInputs& inputs, bool record_surface)
     : in_(inputs) {
   validate_arguments();
   // CPU and CUDA share the event-local CSR participant ranges.
@@ -27,6 +27,9 @@ CpuSparseCvSimulation::CpuSparseCvSimulation(const SparseCvInputs& inputs)
   plan_rest_phase();
   state_ = in_.state0.clone();
   currents_ = torch::zeros({batch_, n_steps_ + 1}, in_.state0.options());
+  if (record_surface) {
+    surface_history_ = torch::empty({batch_, n_steps_ + 1, in_.state0.size(2)}, state_.options());
+  }
   failed_case_mask_ = torch::zeros(
       {batch_},
       torch::TensorOptions().dtype(torch::kBool).device(in_.state0.device()));
@@ -130,6 +133,9 @@ void CpuSparseCvSimulation::scan_loop() {
 void CpuSparseCvSimulation::record_current(int64_t column) {
   auto boundary = electrode_boundary(in_.voltages.index({Slice(), column}), in_, stats_);
   auto surface = surface_concentration(boundary, state_);
+  if (surface_history_.defined()) {
+    surface_history_.select(1, column).copy_(surface);
+  }
   currents_.index_put_(
       {Slice(), column},
       current_at(in_.voltages.index({Slice(), column}), surface, in_));
@@ -316,6 +322,9 @@ std::vector<torch::Tensor> CpuSparseCvSimulation::outputs() {
         failed_case_mask_.view({batch_, 1, 1}),
         torch::full_like(state_, nan),
         state_);
+    if (surface_history_.defined()) {
+      surface_history_.masked_fill_(failed_case_mask_.view({batch_, 1, 1}), nan);
+    }
   }
 
   // Each attempted lane step is accepted or rejected; rejected ones are never committed.
@@ -328,6 +337,9 @@ std::vector<torch::Tensor> CpuSparseCvSimulation::outputs() {
   auto stats = torch::tensor(
       at::ArrayRef<int64_t>(stats_.value, kStatsCount),
       torch::TensorOptions().dtype(torch::kInt64).device(in_.state0.device()));
+  if (surface_history_.defined()) {
+    return {currents_, state_, stats, surface_history_};
+  }
   return {currents_, state_, stats};
 }
 
