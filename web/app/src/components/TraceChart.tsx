@@ -38,7 +38,7 @@ export default function TraceChart({traces}: {traces: CVTrace[]}) {
         <XAxis dataKey="voltage_v" type="number" domain={[midpoint-span,midpoint+span]} allowDataOverflow
           tickFormatter={v => Number(v).toPrecision(3)} label={{value:"Potential (V)", position:"insideBottom", offset:-12}}/>
         <YAxis type="number" domain={["auto","auto"]} tickFormatter={v => Number(Number(v).toPrecision(3)).toString()}
-          label={{value:"Current density (A/m²)", angle:-90, position:"insideLeft"}}/>
+          label={{value:"Current density (A/m²)", angle:-90, position:"insideLeft", style:{textAnchor:"middle"}}}/>
         <Tooltip labelFormatter={v => `${v} V`} formatter={(v, label) => [`${Number(v).toPrecision(4)} A/m²`, label]}/>
         {lines.map((trace,i) => <Line key={i} type="linear" data={trace.points} dataKey="current_density" name={trace.label}
           dot={false} stroke={colors[i % colors.length]} strokeWidth={2} isAnimationActive={false}/>)}

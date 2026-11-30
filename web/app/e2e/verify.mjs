@@ -45,6 +45,12 @@ try {
     document.querySelector('[role="alert"]'), undefined, { timeout: 240_000 });
   assert.equal(await csv.isEnabled(), true, await page.locator('[role="status"], [role="alert"]').allTextContents().then(x => x.join(' ')));
   await page.locator('.recharts-line-curve').first().waitFor({ state: 'visible' });
+  const axisLabelFits = await page.getByText('Current density (A/m²)', {exact: true}).evaluate(label => {
+    const bounds = label.getBoundingClientRect();
+    const plot = label.closest('svg').getBoundingClientRect();
+    return bounds.top >= plot.top && bounds.bottom <= plot.bottom;
+  });
+  assert.ok(axisLabelFits, 'The full current density label and unit should fit inside the plot.');
   const downloadEvent = page.waitForEvent('download');
   await csv.click();
   const download = await downloadEvent;
