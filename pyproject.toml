@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cuEChem-sim"
+version = "0.1.0"
+description = "Batched cyclic voltammetry simulation of reaction mechanisms on CPU and CUDA"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.1", "ninja"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "numpy>=1.26", "scipy>=1.8"]
+docs = ["sphinx", "pydata-sphinx-theme"]
+
+[project.urls]
+Repository = "https://github.com/UNCSciML/cuEChem-sim"
+Documentation = "https://uncsciml.github.io/cuEChem-sim/"
+
+[tool.setuptools.packages.find]
+include = ["cuEChem", "cuEChem.sim", "cuEChem.sim.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+"cuEChem.sim.native" = ["cpu/*.cpp", "cuda/*.cu", "include/*.h", "include/*.cuh"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
