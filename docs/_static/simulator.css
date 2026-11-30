@@ -1,0 +1,31 @@
+.simulator-launch {
+  margin: 1.5rem 0 2rem;
+  padding: 1.25rem 1.5rem;
+  border: 1px solid var(--pst-color-border);
+  border-inline-start: 4px solid var(--pst-color-primary);
+  border-radius: .4rem;
+  background: var(--pst-color-surface);
+}
+
+.simulator-launch strong {
+  font-size: 1.25rem;
+}
+
+.simulator-launch p:last-child {
+  margin: 0;
+}
+
+.simulator-launch a.reference.external {
+  display: inline-block;
+  padding: .5rem 1rem;
+  border-radius: .3rem;
+  color: white;
+  background: #205f73;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.simulator-launch a.reference.external:hover {
+  background: #184a59;
+  text-decoration: underline;
+}

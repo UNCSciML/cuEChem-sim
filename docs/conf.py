@@ -13,4 +13,6 @@ autodoc_typehints = "description"
 exclude_patterns = ["_build"]
 html_theme = "pydata_sphinx_theme"
 html_title = project
+html_static_path = ["_static"]
+html_css_files = ["simulator.css"]
 html_theme_options = {"github_url": "https://github.com/UNCSciML/cuEChem-sim"}

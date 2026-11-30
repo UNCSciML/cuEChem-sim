@@ -4,6 +4,8 @@ Simulate cyclic voltammograms for reaction mechanisms at a planar electrode. The
 
 [Public simulator manual and Python API](https://uncsciml.github.io/cuEChem-sim/)
 
+[Launch the interactive CV simulator](https://uncsciml.github.io/cuEChem-sim/simulator/) to edit a mechanism and run the CPU solver in your browser.
+
 ## Install
 
 Use Python 3.10 or newer, PyTorch 2.1 or newer, a C++ compiler compatible with your PyTorch installation, and Ninja. For CUDA, install CUDA-enabled PyTorch and a compatible CUDA toolkit with `nvcc` on a machine with an NVIDIA GPU. Choose the PyTorch build for your machine first. [PyTorch installation instructions](https://pytorch.org/get-started/locally/)

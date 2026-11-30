@@ -8,3 +8,7 @@ __pycache__/
 /docs/_build/
 /docs/generated/
 .DS_Store
+
+/web/app/node_modules/
+/web/app/dist/
+/web/.cache/

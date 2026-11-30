@@ -1,0 +1,56 @@
+{
+  "wasm32": [
+    {
+      "url": "https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/pytorch-2.15.0a0-np25py314h4184aa2_1.tar.bz2",
+      "sha256": "8776c0311dd0c2754cdbc00283e88947f785b121ccb8acd54c1d95c0f5a0e3c1"
+    },
+    {
+      "url": "https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/libtorch-2.15.0a0-np25py314hb6793ed_1.tar.bz2",
+      "sha256": "b246833a1ad7f46dbe6db5600fa2b30e51a1d80dacef515991f60ff6fc915a00"
+    },
+    {
+      "url": "https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/sympy-1.14.0-py314ha1aee1a_0.tar.bz2",
+      "sha256": "0b7619fc0013f2a2bb843e39243953da5617f10e6654cbb59d08f8fdfc04889c"
+    },
+    {
+      "url": "https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/openblas-0.3.34-heac283a_0.tar.bz2",
+      "sha256": "8371d9109001d27fab92a2c9812a43c452eaaec3939a22eb297fdd72f1144650"
+    },
+    {
+      "url": "https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/numpy-2.5.5-py314h0c79168_0.tar.bz2",
+      "sha256": "d8a6211e3650928b72af53dadc67580a029eaefd4baeebfc9a6278f72cc2fd34"
+    },
+    {
+      "url": "https://prefix.dev/conda-forge/noarch/filelock-4.3.2-pyh5ded981_0.conda",
+      "sha256": "1548f06345013dbf8d62136879e607b368fbb70031259c943e1e4f57fc9258de"
+    },
+    {
+      "url": "https://prefix.dev/conda-forge/noarch/typing_extensions-4.16.0-pyhcf101f3_0.conda",
+      "sha256": "2d888f90af0686044882c74193ec80a90ec1943145d94a7b1b048958acda1848"
+    },
+    {
+      "url": "https://prefix.dev/conda-forge/noarch/setuptools-84.2.1-pyhe730653_0.conda",
+      "sha256": "17add609d1a31c874e39a03935072be59bcafb06d42383eceabea746d12e6025"
+    },
+    {
+      "url": "https://prefix.dev/conda-forge/noarch/networkx-3.7-pyhc364b38_0.conda",
+      "sha256": "9458e13767779d5db48c035ba27a1af843fde5187d34c17b60076e18835e8637"
+    },
+    {
+      "url": "https://prefix.dev/conda-forge/noarch/jinja2-3.1.6-pyhcf101f3_1.conda",
+      "sha256": "fc9ca7348a4f25fed2079f2153ecdcf5f9cf2a0bc36c4172420ca09e1849df7b"
+    },
+    {
+      "url": "https://repo.prefix.dev/emscripten-forge/6x/emscripten-wasm32/markupsafe-3.0.4-py314hff31f85_0.tar.bz2",
+      "sha256": "c19e9ca849e6761a7ebabe569b2c6b873fa70c015234b686f2dbd39f0bc5cdea"
+    },
+    {
+      "url": "https://prefix.dev/conda-forge/noarch/fsspec-2026.9.0-pyhd8ed1ab_0.conda",
+      "sha256": "7d17272012e7479ba58f8a72b522d3e88e6837a04a111a278ff417aa82364255"
+    },
+    {
+      "url": "https://prefix.dev/conda-forge/noarch/mpmath-1.4.1-pyhd8ed1ab_0.conda",
+      "sha256": "5bbf2f8179ec43d34d67ca8e4989d216c1bdb4b749fe6cb40e86ebf88c1b5300"
+    }
+  ]
+}

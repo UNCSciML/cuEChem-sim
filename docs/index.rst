@@ -7,6 +7,16 @@ to a planar electrode with Butler–Volmer electron transfer at the surface and
 mass-action reactions in solution. The native C++ CPU and CUDA backends use
 double precision and share the same Python interface for specifying cases.
 
+.. container:: simulator-launch
+
+   **Interactive CV simulator**
+
+   Build a reaction graph, set the scan rates and plot the current. The first
+   run loads about 65 MB of runtime files. Your device's CPU carries out the
+   calculation.
+
+   `Launch the CV simulator <simulator/>`_
+
 Install from source
 -------------------
 

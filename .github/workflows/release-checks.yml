@@ -36,6 +36,34 @@ jobs:
         run: python -m pytest -q "$GITHUB_WORKSPACE/tests" --import-mode=importlib -o pythonpath=
       - name: Build the simulator manual and API reference
         run: python -m sphinx -W --keep-going -d "$RUNNER_TEMP/doctrees" -b html docs docs/_build/html
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/app/package-lock.json
+      - name: Build the CV workbench
+        working-directory: web/app
+        run: |
+          npm ci
+          npm test
+          npm run build
+      - name: Install the CPU WebAssembly toolchain
+        run: |
+          git clone --depth 1 --branch 6.0.8 https://github.com/emscripten-core/emsdk.git "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install 6.0.8
+          "$RUNNER_TEMP/emsdk/emsdk" activate 6.0.8
+      - name: Assemble the static simulator
+        run: |
+          source "$RUNNER_TEMP/emsdk/emsdk_env.sh"
+          cp -R web/app/dist docs/_build/html/simulator
+          python web/runtime/build.py --output docs/_build/html/simulator/runtime
+      - name: Verify browser simulation and native CPU agreement
+        run: |
+          web/app/node_modules/.bin/playwright install --with-deps --only-shell chromium
+          python -m http.server 4173 --bind 127.0.0.1 --directory docs/_build &
+          server_pid=$!
+          trap 'kill "$server_pid"' EXIT
+          node web/app/e2e/verify.mjs http://127.0.0.1:4173/html/
       - uses: actions/upload-pages-artifact@v5
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
