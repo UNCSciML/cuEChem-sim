@@ -2,6 +2,20 @@
 
 One source archive and one wheel serve both installs. The `cpu` and `cuda` extras select the PyTorch build. Both archives contain the sources that PyTorch compiles on first use.
 
+## Set up Trusted Publishing once
+
+Before the first release, add a [pending publisher on PyPI](https://pypi.org/manage/account/publishing/). Use the following values.
+
+| PyPI field | Value |
+| --- | --- |
+| PyPI Project Name | `cuechem` |
+| Owner | `UNCSciML` |
+| Repository name | `cuEChem-sim` |
+| Workflow name | `publish.yml` |
+| Environment name | `pypi` |
+
+In the repository's [environment settings](https://github.com/UNCSciML/cuEChem-sim/settings/environments), restrict the `pypi` environment to release tags matching `v*`. Consider requiring a reviewer for deployments. Only the publish job receives permission to request a short-lived OpenID Connect token. No PyPI API token is needed.
+
 ## Prepare the release
 
 1. Check that the publishing account can create or manage [cuechem on PyPI](https://pypi.org/project/cuechem/). A missing project page does not reserve the name.
@@ -33,10 +47,13 @@ python -m pip check
 
 ## Publish
 
-Inspect the files in `dist/` and confirm the version and release commit. When ready to publish, use the build environment to upload the two tested files. Twine prompts for credentials if needed. Keep API tokens out of the repository.
+Confirm the release commit is on `main` and its checks passed. **Pushing the version tag publishes to production PyPI.** From a clean, up-to-date checkout of that commit, use the version from `pyproject.toml`. For example, for 0.1.0 run
 
 ```bash
-python -m twine upload dist/*.tar.gz dist/*.whl
+git tag -a v0.1.0 -m "cuechem 0.1.0"
+git push origin refs/tags/v0.1.0
 ```
+
+Follow the [publishing workflow](https://github.com/UNCSciML/cuEChem-sim/actions/workflows/publish.yml). It checks the tag against the version and the commit against `main`, builds both distributions from the tag, checks them with Twine, then publishes them using the `pypi` environment. Approve the deployment if a reviewer is configured.
 
 Verify both installation commands from the README in separate fresh environments outside the checkout. Check `import cuechem.sim` and `torch.version.cuda` in each. PyPI does not allow reusing an uploaded filename, so publish fixes under a new version.

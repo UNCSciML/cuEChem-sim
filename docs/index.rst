@@ -20,7 +20,7 @@ Install
 -------
 
 Use Python 3.10 or newer and a C++ compiler compatible with PyTorch.
-Once the package is on PyPI, choose one command in a fresh environment.
+To install from `PyPI <https://pypi.org/project/cuechem/>`_, choose one command in a fresh environment.
 The extra selects the PyTorch build. The ``--find-links`` option tells pip
 where to find the official PyTorch wheels.
 

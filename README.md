@@ -8,7 +8,7 @@ Simulate cyclic voltammograms for reaction mechanisms at a planar electrode. The
 
 ## Install
 
-The Python package is `cuechem`. Use Python 3.10 or newer and a C++ compiler compatible with PyTorch. Start in a fresh virtual environment and choose **one** of the following pip commands once the package is on PyPI.
+The Python package is [`cuechem`](https://pypi.org/project/cuechem/). Use Python 3.10 or newer and a C++ compiler compatible with PyTorch. Start in a fresh virtual environment and choose **one** of the following pip commands.
 
 **CPU only** (no CUDA dependencies)
 
