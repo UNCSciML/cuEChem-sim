@@ -19,7 +19,7 @@ python -m http.server --directory web/app/dist 8000
 
 Open the workbench at `http://localhost:8000/`. To serve it under an HTTPS project site, copy that directory to `simulator/` beside the manual’s `index.html`. Serve `.wasm` files as `application/wasm`. No simulation API URL or credentials are needed.
 
-The build cross-compiles the sources in `cuEChem/sim/native/cpu/` against the wasm32 LibTorch headers, then packages the extension with the matching Python/PyTorch runtime. `web/runtime/packages.lock.json` records the target packages and checksums. The build caches its downloads under `build/web-cache/`. When developing the UI against an existing compatible extension, pass its path to `web/runtime/build.py --engine`.
+The build cross-compiles the sources in `cuechem/sim/native/cpu/` against the wasm32 LibTorch headers, then packages the extension with the matching Python/PyTorch runtime. `web/runtime/packages.lock.json` records the target packages and checksums. The build caches its downloads under `build/web-cache/`. When developing the UI against an existing compatible extension, pass its path to `web/runtime/build.py --engine`.
 
 ## Verify
 

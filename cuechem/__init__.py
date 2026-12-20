@@ -1,4 +1,4 @@
-"""Cyclic voltammetry simulation with :mod:`cuEChem.sim`."""
+"""Cyclic voltammetry simulation with :mod:`cuechem.sim`."""
 from importlib import import_module
 
 __all__ = ["sim"]

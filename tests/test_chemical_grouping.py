@@ -6,11 +6,11 @@ from importlib import import_module
 import pytest
 import torch
 
-from cuEChem import sim
-from cuEChem.sim.chemical_cache import ChemicalPreparationCache
+from cuechem import sim
+from cuechem.sim.chemical_cache import ChemicalPreparationCache
 
 
-chemical = import_module("cuEChem.sim.chem_step_bef_CV")
+chemical = import_module("cuechem.sim.chem_step_bef_CV")
 RATES = (100., 1.e-4, 10., 1.e-3, 1., .01, 1000., .1)
 
 

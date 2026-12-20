@@ -16,26 +16,51 @@ double precision and share the same Python interface for specifying cases.
 
    `Launch the CV simulator <simulator/>`_
 
-Install from source
--------------------
+Install
+-------
 
-Use Python 3.10 or newer, PyTorch 2.1 or newer, Ninja, and a C++ compiler
-compatible with PyTorch. For the CUDA backend you also need an NVIDIA GPU,
-CUDA-enabled PyTorch, and a compatible CUDA toolkit with ``nvcc``. Install
-the appropriate `PyTorch build <https://pytorch.org/get-started/locally/>`_
-for your machine. Source installation requires a GitHub account with access
-to the private repository. Authenticate with that account, then run the
-following commands.
+Use Python 3.10 or newer and a C++ compiler compatible with PyTorch.
+Once the package is on PyPI, choose one command in a fresh environment.
+The extra selects the PyTorch build. The ``--find-links`` option tells pip
+where to find the official PyTorch wheels.
+
+**CPU only** requires no CUDA libraries or toolkit.
+
+.. code-block:: bash
+
+   python -m pip install "cuechem[cpu]" --find-links https://download.pytorch.org/whl/torch/
+
+On macOS the default PyPI wheels are CPU-only and you can omit ``--find-links``.
+
+**CUDA 13.2** requires an NVIDIA GPU, a compatible driver and the CUDA
+toolkit with ``nvcc``.
+
+.. code-block:: bash
+
+   python -m pip install "cuechem[cuda]" --find-links https://download.pytorch.org/whl/torch/
+
+If you already have PyTorch 2.1 or newer, use ``python -m pip install cuechem``
+to keep that build. For a different CUDA version, first install the matching
+`PyTorch build <https://pytorch.org/get-started/locally/>`_. In a new environment
+the plain install uses PyPI's default PyTorch build, which can install CUDA
+dependencies on Linux.
+
+To install from source, replace ``cuechem`` with ``.`` in the command for
+your platform. For example, to install the CPU version from the checkout, run
 
 .. code-block:: bash
 
    git clone https://github.com/UNCSciML/cuEChem-sim.git
    cd cuEChem-sim
-   python -m pip install .
+   python -m pip install ".[cpu]" --find-links https://download.pytorch.org/whl/torch/
 
-PyTorch compiles each native extension on its first use. To select a persistent
-build directory, set ``CUECHEM_NATIVE_BUILD_DIR`` to a writable path. Set
+Installation includes Ninja. PyTorch compiles only the requested native
+extension on first use. To select a persistent build directory, set
+``CUECHEM_NATIVE_BUILD_DIR`` to a writable path. Set
 ``CUECHEM_NATIVE_VERBOSE=1`` to see compiler commands when diagnosing a build.
+
+If you used an earlier source checkout, change ``from cuEChem import sim``
+to ``import cuechem.sim as sim`` in your scripts.
 
 Run a CPU simulation
 --------------------

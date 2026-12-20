@@ -2,10 +2,10 @@
 import pytest
 import torch
 
-from cuEChem.sim import cv_graph_case_from_dict
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.driver import build_native_inputs, _NATIVE_STATS
-from cuEChem.sim.native import simulate_sparse_cv_cpu, simulate_sparse_cv_cuda
+from cuechem.sim import cv_graph_case_from_dict
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.driver import build_native_inputs, _NATIVE_STATS
+from cuechem.sim.native import simulate_sparse_cv_cpu, simulate_sparse_cv_cuda
 
 
 @pytest.mark.parametrize("device", ["cpu", "cuda"])

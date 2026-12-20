@@ -7,10 +7,10 @@ import math
 import pytest
 import torch
 
-from cuEChem import sim
+from cuechem import sim
 
 
-chem_step = import_module("cuEChem.sim.chem_step_bef_CV")
+chem_step = import_module("cuechem.sim.chem_step_bef_CV")
 
 
 def chemical(name, inputs, outputs, *, kf=1., kb=0.):

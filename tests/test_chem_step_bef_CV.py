@@ -10,11 +10,11 @@ import numpy as np
 import pytest
 import torch
 
-from cuEChem import sim
-from cuEChem.sim import cpu, native, simulate
+from cuechem import sim
+from cuechem.sim import cpu, native, simulate
 
 
-chem_step = import_module("cuEChem.sim.chem_step_bef_CV")
+chem_step = import_module("cuechem.sim.chem_step_bef_CV")
 
 
 def graph(*, nu=1, order=None, kf=2.0, kb=1.0, initial=(1.0, 0.0)):

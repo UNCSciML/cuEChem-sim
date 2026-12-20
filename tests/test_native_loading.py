@@ -3,7 +3,7 @@
 import pytest
 import torch.utils.cpp_extension
 
-from cuEChem.sim import native
+from cuechem.sim import native
 
 
 @pytest.mark.parametrize("pattern,source", [("cpu/*.cpp", "cpu/bindings.cpp"),

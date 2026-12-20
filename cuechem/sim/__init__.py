@@ -1,4 +1,4 @@
-"""cuEChem.sim: batched FP64 cyclic-voltammetry simulation of reaction mechanisms (CUDA and CPU)."""
+"""cuechem.sim: batched FP64 cyclic-voltammetry simulation of reaction mechanisms (CUDA and CPU)."""
 
 from .constants import FARADAY_CONSTANT, GAS_CONSTANT
 from .chem_step_bef_CV import (

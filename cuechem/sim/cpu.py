@@ -208,7 +208,7 @@ def simulate_cv_graph_batch_processes(
 
     ``max_workers`` changes scheduling; ``chunk_size`` sets the native batch size.
     Newton acceptance is per case. The result has the keys of
-    :func:`~cuEChem.sim.simulate_cv_graph_batch`.
+    :func:`~cuechem.sim.simulate_cv_graph_batch`.
     ``waiting_time_s`` evolves bulk chemistry before planning and process sharding.
     With ``scan_rates_v_per_s``, chemical waiting runs once per input case, then each
     prepared case runs at every supplied rate before resolution planning and chunking.

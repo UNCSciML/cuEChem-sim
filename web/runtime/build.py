@@ -100,8 +100,12 @@ def repack_runtime(source, output):
 def write_application(engine, output):
     # A content-addressed archive lets browsers cache the application across scans
     # and immediately pick up changed Python sources or a rebuilt native module.
-    files = [(p.relative_to(ROOT).as_posix(), p) for p in sorted((ROOT / "cuEChem").rglob("*.py"))]
-    files.extend([("cuechem_browser.py", HERE / "cuechem_browser.py"), ("cuEChem_native_cpu.so", engine)])
+    files = [(p.relative_to(ROOT).as_posix(), p) for p in sorted((ROOT / "cuechem").rglob("*.py"))]
+    files.extend([
+        ("LICENSE", ROOT / "LICENSE"),
+        ("cuechem_browser.py", HERE / "cuechem_browser.py"),
+        ("cuEChem_native_cpu.so", engine),
+    ])
     with tempfile.NamedTemporaryFile(dir=output, delete=False) as tmp:
         name = Path(tmp.name)
     try:

@@ -4,7 +4,11 @@ Python API
 Simulation
 ----------
 
-.. currentmodule:: cuEChem.sim
+.. currentmodule:: cuechem.sim
+
+Import the simulation API with ``import cuechem.sim``. Use
+``simulate_cv_graph_batch`` for CUDA and ``simulate_cv_graph_batch_processes``
+for CPU. See :doc:`simulation` for examples.
 
 .. autosummary::
    :toctree: generated/
@@ -31,7 +35,7 @@ Simulation
 Resolution planning
 -------------------
 
-Set ``resolution_policy=cuEChem.sim.ResolutionPolicy()`` in either
+Set ``resolution_policy=cuechem.sim.ResolutionPolicy()`` in either
 ``CudaCVRuntimeConfig`` or ``CpuCVProcessConfig`` to enable planning. The
 default ``None`` uses explicit resolution settings. A public solve with a
 policy returns a ``ResolutionPlan`` as ``result["resolution_plan"]``.
@@ -70,8 +74,8 @@ case's cycle count or output sampling.
 Physical constants
 ------------------
 
-.. autodata:: cuEChem.sim.FARADAY_CONSTANT
+.. autodata:: cuechem.sim.FARADAY_CONSTANT
    :annotation: = 96485.33212 C/mol
 
-.. autodata:: cuEChem.sim.GAS_CONSTANT
+.. autodata:: cuechem.sim.GAS_CONSTANT
    :annotation: = 8.314462618 J/(mol K)

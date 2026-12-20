@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import torch
 
-import cuEChem.sim as ce
+import cuechem.sim as ce
 
 FIXTURE = json.loads((Path(__file__).parent / "data" / "simulator_regression.json").read_text())
 CALLS = {call["name"]: call for call in FIXTURE["calls"]}

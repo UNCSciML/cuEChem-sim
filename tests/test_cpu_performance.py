@@ -4,9 +4,9 @@ from __future__ import annotations
 import pytest
 import torch
 
-from cuEChem.sim import cv_graph_case_from_dict
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.driver import simulate_cv_sparse
+from cuechem.sim import cv_graph_case_from_dict
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.driver import simulate_cv_sparse
 
 
 def _chain_case(species, rate, order, rest_time):

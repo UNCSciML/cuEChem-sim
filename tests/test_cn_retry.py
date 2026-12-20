@@ -5,10 +5,10 @@ from dataclasses import replace
 import pytest
 import torch
 
-import cuEChem.sim as ce
-from cuEChem.sim import cpu, native, simulate
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.driver import _NATIVE_STATS, build_native_inputs, simulate_cv_sparse
+import cuechem.sim as ce
+from cuechem.sim import cpu, native, simulate
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.driver import _NATIVE_STATS, build_native_inputs, simulate_cv_sparse
 
 
 def _case(rate, *, quadratic=False):

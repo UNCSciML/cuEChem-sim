@@ -8,13 +8,13 @@ from threading import Barrier, Event
 import pytest
 import torch
 
-from cuEChem.sim.chemical_cache import ChemicalPreparationCache
-from cuEChem.sim.mechanism import (
+from cuechem.sim.chemical_cache import ChemicalPreparationCache
+from cuechem.sim.mechanism import (
     CVExperiment, CVGraphCase, EventParticipant, MechanismGraph, ReactionEvent, StateNode,
 )
 
 
-chemical = import_module("cuEChem.sim.chem_step_bef_CV")
+chemical = import_module("cuechem.sim.chem_step_bef_CV")
 
 
 def _case(*, rate=0.4, initial=1.2):

@@ -4,9 +4,9 @@ import math
 
 import torch
 
-from cuEChem import sim
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.driver import simulate_cv_sparse
+from cuechem import sim
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.driver import simulate_cv_sparse
 
 
 def _case(rate, spectator=False):

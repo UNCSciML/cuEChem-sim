@@ -4,14 +4,14 @@ import json
 import torch
 import cuEChem_native_cpu
 
-from cuEChem import sim
-from cuEChem.sim import native
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.chem_step_bef_CV import _prepare_chemical_wait
-from cuEChem.sim.compiler import _scalar_value
-from cuEChem.sim.cpu import _validate_native_cpu_result
-from cuEChem.sim.driver import simulate_cv_sparse
-from cuEChem.sim.simulate import _apply_resolution_policy
+from cuechem import sim
+from cuechem.sim import native
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.chem_step_bef_CV import _prepare_chemical_wait
+from cuechem.sim.compiler import _scalar_value
+from cuechem.sim.cpu import _validate_native_cpu_result
+from cuechem.sim.driver import simulate_cv_sparse
+from cuechem.sim.simulate import _apply_resolution_policy
 
 # Both platforms use the same native argument ordering, validation and decoding.
 # The only browser-specific part of loading is importing the prebuilt extension.

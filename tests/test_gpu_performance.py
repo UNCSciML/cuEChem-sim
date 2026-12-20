@@ -6,10 +6,10 @@ from dataclasses import replace
 import pytest
 import torch
 
-import cuEChem.sim as ce
-from cuEChem.sim import native
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.driver import build_native_inputs
+import cuechem.sim as ce
+from cuechem.sim import native
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.driver import build_native_inputs
 
 
 @pytest.mark.skipif(not torch.cuda.is_available(), reason='requires CUDA')

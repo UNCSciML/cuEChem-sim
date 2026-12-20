@@ -2,7 +2,7 @@ Automatic resolution configuration
 ==================================
 
 This chapter uses the case from :doc:`simulation` to select spatial resolution
-and scan substeps with the optional planner in :mod:`cuEChem.sim`.
+and scan substeps with the optional planner in :mod:`cuechem.sim`.
 
 Enable planning
 ---------------
@@ -16,7 +16,7 @@ nodes, grid ratio 1.03, and one substep per output interval.
 
 .. code-block:: python
 
-   from cuEChem import sim
+   import cuechem.sim as sim
 
    # Use the case defined in the simulation chapter.
    cases = [case]
