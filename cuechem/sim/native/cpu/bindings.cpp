@@ -1,15 +1,15 @@
-// Python binding of the CUDA extension; argument order must match
-// cuEChem.sim.driver.NativeInputs and SparseCvInputs field for field.
+// Python binding of the CPU extension; the argument order must match cuechem.sim.driver.NativeInputs.
 #include <torch/extension.h>
 
 #include <vector>
 
-#include "simulation.cuh"
+#include "simulation_cpu.h"
 #include "sparse_cv_inputs.h"
 
 namespace {
 
-std::vector<torch::Tensor> simulate_sparse_cv_cuda(
+template <bool RecordSurface>
+std::vector<torch::Tensor> simulate_sparse_cv_cpu(
     torch::Tensor state0,
     torch::Tensor voltages,
     torch::Tensor dt,
@@ -81,17 +81,18 @@ std::vector<torch::Tensor> simulate_sparse_cv_cuda(
       startup_ramps, startup_grading_depth,
       cn_retry_depth,
   };
-  return cuechem::cuda::CudaSparseCvSimulation(inputs).run();
+  return cuechem::cpu::CpuSparseCvSimulation(inputs, RecordSurface).run();
 }
 
 }  // namespace
 
 PYBIND11_MODULE(TORCH_EXTENSION_NAME, m) {
-  // No Python objects are touched after argument conversion, so the GIL is released:
-  // Python threads can drive independent batches on separate CUDA streams.
   m.def(
-      "simulate_sparse_cv_cuda",
-      &simulate_sparse_cv_cuda,
-      py::call_guard<py::gil_scoped_release>(),
-      "Sparse CV full-loop driver (CUDA)");
+      "simulate_sparse_cv_cpu",
+      &simulate_sparse_cv_cpu<false>,
+      "Sparse CV full-loop driver (CPU)");
+  m.def(
+      "simulate_sparse_cv_cpu_with_surface",
+      &simulate_sparse_cv_cpu<true>,
+      "Sparse CV full-loop driver with electrode-boundary concentrations (CPU)");
 }

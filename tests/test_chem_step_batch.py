@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 import torch
 
-from cuEChem import sim
+from cuechem import sim
 
 
 def reversible(*, kf=2., kb=1., initial=(1., 0.), order=1.):

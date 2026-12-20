@@ -1,7 +1,7 @@
 Simulation
 ==========
 
-Use :mod:`cuEChem.sim` to simulate a reaction graph on CUDA or CPU. This
+Use :mod:`cuechem.sim` to simulate a reaction graph on CUDA or CPU. This
 chapter covers the mechanism, experiment, explicit resolution settings, and
 returned arrays. For input-based resolution selection, continue to
 :doc:`automatic_resolution`.
@@ -24,7 +24,7 @@ electrode reduces O to R and two molecules of R can combine in solution to form 
 
 .. code-block:: python
 
-   from cuEChem import sim
+   import cuechem.sim as sim
 
    payload = {
        "graph": {

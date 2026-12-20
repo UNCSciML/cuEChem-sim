@@ -23,7 +23,7 @@ PACKAGES = {
         "ad3d9886c74ba26e114ab1a420be6dd75bdb911b3e17a20398c8f08aa065cb81",
 }
 TORCH_LIB = "lib/python3.14/site-packages/torch/lib"
-NATIVE = Path(__file__).resolve().parents[2] / "cuEChem/sim/native"
+NATIVE = Path(__file__).resolve().parents[2] / "cuechem/sim/native"
 MODULE = "cuEChem_native_cpu"
 
 
@@ -93,7 +93,7 @@ def build(compiler, cache, output, jobs):
             subprocess.run(
                 [compiler, *flags, "-std=c++20", f"-DTORCH_EXTENSION_NAME={MODULE}",
                  f"-ffile-prefix-map={work}=wasm-sdk",
-                 f"-ffile-prefix-map={NATIVE}=cuEChem/sim/native",
+                 f"-ffile-prefix-map={NATIVE}=cuechem/sim/native",
                  *(f"-I{path}" for path in includes), "-c", source, "-o", target],
                 check=True,
             )

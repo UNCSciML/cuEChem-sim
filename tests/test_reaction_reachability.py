@@ -6,10 +6,10 @@ from dataclasses import fields, replace
 import pytest
 import torch
 
-from cuEChem.sim import cv_graph_case_from_dict, native
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.driver import _fused_edge_ranges, _reaction_tables, build_native_inputs
-from cuEChem.sim.mechanism import EDGE_ROLE_CODES, KINETICS_CODES
+from cuechem.sim import cv_graph_case_from_dict, native
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.driver import _fused_edge_ranges, _reaction_tables, build_native_inputs
+from cuechem.sim.mechanism import EDGE_ROLE_CODES, KINETICS_CODES
 
 
 def _chemical(name, reactants, products, *, kf=0.7, kb=0.3):

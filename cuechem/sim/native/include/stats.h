@@ -1,6 +1,6 @@
 #pragma once
 // Counters returned by the native CV loop as an int64 [kStatsCount] tensor;
-// the order must match _NATIVE_STATS in cuEChem.sim.driver.
+// the order must match _NATIVE_STATS in cuechem.sim.driver.
 #include <cstdint>
 
 namespace cuechem {

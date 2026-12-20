@@ -1,6 +1,6 @@
 #pragma once
 // Inputs of one sparse CV simulation (CPU and CUDA); field order must match
-// cuEChem.sim.driver.NativeInputs and the pybind signature.
+// cuechem.sim.driver.NativeInputs and the pybind signature.
 #include <torch/extension.h>
 
 namespace cuechem {

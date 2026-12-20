@@ -518,7 +518,7 @@ def simulate_cv_sparse(
         startup_grading_depth=startup_grading_depth,
         cn_retry_depth=cn_retry_depth,
     )
-    # Imported at call time so that patching ``cuEChem.sim.native`` (as kinetics does) takes effect.
+    # Imported at call time so that patching ``cuechem.sim.native`` (as kinetics does) takes effect.
     if device.type == "cuda":
         backend, label = "native_cuda_full", "native CUDA full loop"
         from .native import simulate_sparse_cv_cuda as simulate_sparse_cv_native

@@ -7,10 +7,10 @@ import warnings
 import pytest
 import torch
 
-import cuEChem.sim as ce
-from cuEChem.sim import cpu, simulate
-from cuEChem.sim.batch import CVGraphBatchBuilder
-from cuEChem.sim.driver import build_native_inputs, simulate_cv_sparse
+import cuechem.sim as ce
+from cuechem.sim import cpu, simulate
+from cuechem.sim.batch import CVGraphBatchBuilder
+from cuechem.sim.driver import build_native_inputs, simulate_cv_sparse
 
 
 SETTINGS = [(1, 0), (3, 0), (2, 3), (4, 16), (4, 20), (1, 30)]
@@ -173,7 +173,7 @@ def test_custom_grading_cpu_cuda_agree(coupled, ramps, depth):
     {"startup_ramps": 0}, {"startup_ramps": 2**63 - 1}, {"startup_grading_depth": 31},
 ])
 def test_native_entry_rejects_invalid_startup_controls(device, controls):
-    from cuEChem.sim import native
+    from cuechem.sim import native
 
     inputs, _ = build_native_inputs(
         _batch(), **MESH, device=torch.device(device), domain_length_override=None)

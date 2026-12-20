@@ -17,17 +17,35 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.11'
-      - name: Install CPU PyTorch and build tools
+      - name: Build and validate PyPI distributions
         run: |
-          python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
-          python -m pip install build
-      - name: Build and install the simulator wheel
-        run: |
+          python -m pip install --upgrade pip build twine
           python -m build
+          python -m twine check --strict dist/*
+      - name: Check CUDA resolution and install the CPU wheel
+        env:
+          PIP_FIND_LINKS: https://download.pytorch.org/whl/torch/
+        run: |
           for wheel in dist/*.whl; do
-            python -m pip install "${wheel}[test,docs]"
+            python -m pip install --dry-run --ignore-installed --report cuda.json "${wheel}[cuda]"
+            python -m pip install --report cpu.json "${wheel}[cpu,test,docs]"
           done
           python -m pip check
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          import torch
+
+          def versions(report):
+              packages = json.loads(Path(report).read_text())["install"]
+              return {p["metadata"]["name"].lower(): p["metadata"]["version"] for p in packages}
+
+          cuda = versions("cuda.json")
+          cpu = versions("cpu.json")
+          assert "+cu" in cuda["torch"], cuda["torch"]
+          assert torch.version.cuda is None, torch.__version__
+          assert not any(name.startswith(("nvidia-", "cuda-")) for name in cpu), cpu
+          PY
       - name: Test the installed wheel on CPU
         env:
           MAX_JOBS: '2'

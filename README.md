@@ -8,24 +8,42 @@ Simulate cyclic voltammograms for reaction mechanisms at a planar electrode. The
 
 ## Install
 
-Use Python 3.10 or newer, PyTorch 2.1 or newer, a C++ compiler compatible with your PyTorch installation, and Ninja. For CUDA, install CUDA-enabled PyTorch and a compatible CUDA toolkit with `nvcc` on a machine with an NVIDIA GPU. Choose the PyTorch build for your machine first. [PyTorch installation instructions](https://pytorch.org/get-started/locally/)
+The Python package is `cuechem`. Use Python 3.10 or newer and a C++ compiler compatible with PyTorch. Start in a fresh virtual environment and choose **one** of the following pip commands once the package is on PyPI.
 
-To install from source, authenticate with a GitHub account that has access to this repository, then run the following commands.
+**CPU only** (no CUDA dependencies)
+
+```bash
+python -m pip install "cuechem[cpu]" --find-links https://download.pytorch.org/whl/torch/
+```
+
+**CUDA 13.2** (requires an NVIDIA GPU, a compatible driver and the CUDA toolkit with `nvcc`)
+
+```bash
+python -m pip install "cuechem[cuda]" --find-links https://download.pytorch.org/whl/torch/
+```
+
+The extras select a specific PyTorch build. Keep `--find-links` in the command so pip can find the CPU and CUDA wheels on PyTorch’s official server. On macOS, PyPI already provides CPU wheels and you can omit `--find-links`.
+
+**Already have PyTorch?** Use `python -m pip install cuechem` to keep an existing PyTorch 2.1+ build. For another CUDA version, [install the matching PyTorch build](https://pytorch.org/get-started/locally/) first. Without an existing installation, plain `pip install cuechem` uses PyPI’s default PyTorch build, which can pull in CUDA libraries on Linux.
+
+**From source**, use the same extras with `.` in place of `cuechem`. For example, to install the CPU version now, run
 
 ```bash
 git clone https://github.com/UNCSciML/cuEChem-sim.git
 cd cuEChem-sim
-python -m pip install .
+python -m pip install ".[cpu]" --find-links https://download.pytorch.org/whl/torch/
 ```
 
-The first CPU or CUDA simulation compiles that backend. Subsequent calls can reuse the compiled extension. To choose the cache location, set `CUECHEM_NATIVE_BUILD_DIR` to a writable directory.
+Both installs include Ninja and the solver sources. PyTorch compiles each backend on first use and caches the result. To choose the cache location, set `CUECHEM_NATIVE_BUILD_DIR` to a writable directory.
+
+If you used the original source package, update your imports from `cuEChem` to `cuechem`. The simulation functions are unchanged.
 
 ## Run a voltammogram on CPU
 
 Save this example as `first_cv.py` and run `python first_cv.py`. It starts with 1 mol/m³ of O and sweeps from +0.5 V to −0.5 V and back. The main guard lets the CPU runner start its worker process safely.
 
 ```python
-from cuEChem import sim
+import cuechem.sim as sim
 
 
 def main():
@@ -63,13 +81,17 @@ This scan returns 401 samples. Plot `current` against `potential` for the voltam
 
 ## Documentation
 
-- [Simulation guide](docs/simulation.rst) covers graph inputs, result arrays, scan-rate series, chemical waiting and solver controls.
-- [Automatic resolution](docs/automatic_resolution.rst) explains how to choose mesh and timestep settings and interpret diagnostics.
-- [Python API](docs/api.rst) lists the runners, mechanism types, preparation functions and resolution planner.
+- [Simulation guide](https://uncsciml.github.io/cuEChem-sim/simulation.html) covers graph inputs, result arrays, scan-rate series, chemical waiting and solver controls.
+- [Automatic resolution](https://uncsciml.github.io/cuEChem-sim/automatic_resolution.html) explains how to choose mesh and timestep settings and interpret diagnostics.
+- [Python API](https://uncsciml.github.io/cuEChem-sim/api.html) lists the runners, mechanism types, preparation functions and resolution planner.
 
-To build the searchable HTML documentation locally, run the following commands from the checkout, then open `docs/_build/html/index.html`.
+After installing the simulator, run the following commands from the checkout to build the searchable documentation. Then open `docs/_build/html/index.html`.
 
 ```bash
 python -m pip install ".[docs]"
 python -m sphinx -W --keep-going -b html docs docs/_build/html
 ```
+
+## License
+
+[MIT](https://github.com/UNCSciML/cuEChem-sim/blob/main/LICENSE)

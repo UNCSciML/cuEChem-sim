@@ -6,8 +6,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from cuEChem.sim.mechanism import cv_graph_case_from_dict
-from cuEChem.sim.resolution import ResolutionPolicy, plan_cv_resolution
+from cuechem.sim.mechanism import cv_graph_case_from_dict
+from cuechem.sim.resolution import ResolutionPolicy, plan_cv_resolution
 
 
 CONFIG = SimpleNamespace(grid_points=96, grid_growth_factor=1.03,
@@ -312,7 +312,7 @@ def test_rest_bound_stays_valid_when_chunking_removes_a_longer_rest_case():
 
 
 def test_custom_policy_preview_matches_public_wrapper_settings():
-    from cuEChem.sim.simulate import CudaCVRuntimeConfig, _apply_resolution_policy
+    from cuechem.sim.simulate import CudaCVRuntimeConfig, _apply_resolution_policy
 
     case = _case(scan=100.0)
     policy = ResolutionPolicy(near_surface_spacing_fraction=0.10)

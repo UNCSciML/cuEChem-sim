@@ -6,10 +6,10 @@ import math
 import pytest
 import torch
 
-import cuEChem.sim as ce
-from cuEChem.sim import cpu, simulate
-from cuEChem.sim.driver import _NATIVE_STATS
-from cuEChem.sim.simulate import _expand_scan_rate_panel
+import cuechem.sim as ce
+from cuechem.sim import cpu, simulate
+from cuechem.sim.driver import _NATIVE_STATS
+from cuechem.sim.simulate import _expand_scan_rate_panel
 
 
 RATES = [3.0, 0.03, 1.0]
